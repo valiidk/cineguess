@@ -1,0 +1,501 @@
+{
+ "source": "seed",
+ "generatedAt": "2026-12-17T00:40:56.155Z",
+ "files": {
+  "movies": "seed-movies.json",
+  "actors": "seed-actors.json"
+ },
+ "packs": [
+  {
+   "id": "top500",
+   "nameKey": "packs.top500.name",
+   "descKey": "packs.top500.desc",
+   "icon": "trophy",
+   "type": "movie",
+   "filter": {
+    "rule": "topRated",
+    "minVotes": 5000,
+    "limit": 500
+   },
+   "ids": [
+    155,
+    13,
+    496243,
+    27205,
+    807,
+    274,
+    603,
+    11324,
+    98,
+    361743,
+    280,
+    862,
+    210577,
+    949,
+    12,
+    562,
+    76341,
+    4951,
+    245891,
+    353081,
+    114,
+    509,
+    18240
+   ]
+  },
+  {
+   "id": "blockbusters",
+   "nameKey": "packs.blockbusters.name",
+   "descKey": "packs.blockbusters.desc",
+   "icon": "banknote",
+   "type": "movie",
+   "filter": {
+    "rule": "topBoxOffice",
+    "limit": 250
+   },
+   "ids": [
+    361743,
+    155,
+    12,
+    27205,
+    353081,
+    13,
+    280,
+    98,
+    603,
+    114,
+    862,
+    76341,
+    210577,
+    509,
+    807,
+    18240,
+    11324,
+    274,
+    496243,
+    455207,
+    949,
+    562,
+    639,
+    245891,
+    4951
+   ]
+  },
+  {
+   "id": "action",
+   "nameKey": "packs.action.name",
+   "descKey": "packs.action.desc",
+   "icon": "swords",
+   "type": "movie",
+   "filter": {
+    "rule": "genres",
+    "all": [
+     28
+    ]
+   },
+   "ids": [
+    155,
+    76341,
+    562,
+    245891,
+    353081,
+    98,
+    603,
+    27205,
+    361743,
+    280,
+    949
+   ]
+  },
+  {
+   "id": "romcom",
+   "nameKey": "packs.romcom.name",
+   "descKey": "packs.romcom.desc",
+   "icon": "heart-handshake",
+   "type": "movie",
+   "filter": {
+    "rule": "genres",
+    "all": [
+     10749,
+     35
+    ]
+   },
+   "ids": [
+    509,
+    639,
+    455207,
+    114,
+    4951,
+    18240,
+    13
+   ]
+  },
+  {
+   "id": "thriller",
+   "nameKey": "packs.thriller.name",
+   "descKey": "packs.thriller.desc",
+   "icon": "eye",
+   "type": "movie",
+   "filter": {
+    "rule": "genres",
+    "all": [
+     53
+    ]
+   },
+   "ids": [
+    155,
+    562,
+    245891,
+    353081,
+    280,
+    949,
+    807,
+    274,
+    210577,
+    496243,
+    11324
+   ]
+  },
+  {
+   "id": "horror",
+   "nameKey": "packs.horror.name",
+   "descKey": "packs.horror.desc",
+   "icon": "ghost",
+   "type": "movie",
+   "filter": {
+    "rule": "genres",
+    "all": [
+     27
+    ]
+   },
+   "ids": []
+  },
+  {
+   "id": "scifi",
+   "nameKey": "packs.scifi.name",
+   "descKey": "packs.scifi.desc",
+   "icon": "rocket",
+   "type": "movie",
+   "filter": {
+    "rule": "genres",
+    "all": [
+     878
+    ]
+   },
+   "ids": [
+    76341,
+    603,
+    27205,
+    280
+   ]
+  },
+  {
+   "id": "family",
+   "nameKey": "packs.family.name",
+   "descKey": "packs.family.desc",
+   "icon": "sparkles",
+   "type": "movie",
+   "filter": {
+    "rule": "genres",
+    "any": [
+     16,
+     10751
+    ]
+   },
+   "ids": [
+    862,
+    12
+   ]
+  },
+  {
+   "id": "comedy",
+   "nameKey": "packs.comedy.name",
+   "descKey": "packs.comedy.desc",
+   "icon": "popcorn",
+   "type": "movie",
+   "filter": {
+    "rule": "genres",
+    "all": [
+     35
+    ]
+   },
+   "ids": [
+    496243,
+    509,
+    639,
+    455207,
+    114,
+    4951,
+    18240,
+    13,
+    862
+   ]
+  },
+  {
+   "id": "drama",
+   "nameKey": "packs.drama.name",
+   "descKey": "packs.drama.desc",
+   "icon": "drama",
+   "type": "movie",
+   "filter": {
+    "rule": "genres",
+    "all": [
+     18
+    ]
+   },
+   "ids": [
+    155,
+    98,
+    361743,
+    949,
+    274,
+    210577,
+    496243,
+    11324,
+    509,
+    639,
+    455207,
+    4951,
+    18240,
+    13
+   ]
+  },
+  {
+   "id": "classics",
+   "nameKey": "packs.classics.name",
+   "descKey": "packs.classics.desc",
+   "icon": "film",
+   "type": "movie",
+   "filter": {
+    "rule": "years",
+    "max": 1989
+   },
+   "ids": [
+    562,
+    639
+   ]
+  },
+  {
+   "id": "2000s",
+   "nameKey": "packs.2000s.name",
+   "descKey": "packs.2000s.desc",
+   "icon": "disc-3",
+   "type": "movie",
+   "filter": {
+    "rule": "years",
+    "min": 2000,
+    "max": 2009
+   },
+   "ids": [
+    155,
+    98,
+    18240,
+    12
+   ]
+  },
+  {
+   "id": "2010s",
+   "nameKey": "packs.2010s.name",
+   "descKey": "packs.2010s.desc",
+   "icon": "tv",
+   "type": "movie",
+   "filter": {
+    "rule": "years",
+    "min": 2010,
+    "max": 2019
+   },
+   "ids": [
+    76341,
+    245891,
+    353081,
+    27205,
+    210577,
+    496243,
+    11324,
+    455207
+   ]
+  },
+  {
+   "id": "2020s",
+   "nameKey": "packs.2020s.name",
+   "descKey": "packs.2020s.desc",
+   "icon": "smartphone",
+   "type": "movie",
+   "filter": {
+    "rule": "years",
+    "min": 2020
+   },
+   "ids": [
+    361743
+   ]
+  },
+  {
+   "id": "all",
+   "nameKey": "packs.all.name",
+   "descKey": "packs.all.desc",
+   "icon": "library",
+   "type": "movie",
+   "filter": {
+    "rule": "all"
+   },
+   "ids": [
+    155,
+    76341,
+    562,
+    245891,
+    353081,
+    98,
+    603,
+    27205,
+    361743,
+    280,
+    949,
+    807,
+    274,
+    210577,
+    496243,
+    11324,
+    509,
+    639,
+    455207,
+    114,
+    4951,
+    18240,
+    13,
+    862,
+    12
+   ]
+  },
+  {
+   "id": "actors-top150",
+   "nameKey": "packs.actors-top150.name",
+   "descKey": "packs.actors-top150.desc",
+   "icon": "crown",
+   "type": "actor",
+   "filter": {
+    "rule": "topPopular",
+    "limit": 150
+   },
+   "ids": [
+    31,
+    500,
+    287,
+    6384,
+    6193,
+    10859,
+    2524,
+    146750,
+    192,
+    6885,
+    380,
+    4173,
+    1158,
+    1204,
+    1100,
+    18277,
+    62,
+    934,
+    1810,
+    5293,
+    1620,
+    3291,
+    64,
+    3895,
+    1038,
+    10882,
+    996701,
+    24045,
+    4566,
+    5344,
+    1625558,
+    1695017
+   ]
+  },
+  {
+   "id": "actors-legends",
+   "nameKey": "packs.actors-legends.name",
+   "descKey": "packs.actors-legends.desc",
+   "icon": "star",
+   "type": "actor",
+   "filter": {
+    "rule": "born",
+    "max": 1959
+   },
+   "ids": [
+    31,
+    192,
+    4173,
+    1158,
+    380,
+    1100,
+    3895,
+    64,
+    62,
+    4566,
+    5293
+   ]
+  },
+  {
+   "id": "actors-current",
+   "nameKey": "packs.actors-current.name",
+   "descKey": "packs.actors-current.desc",
+   "icon": "users-round",
+   "type": "actor",
+   "filter": {
+    "rule": "born",
+    "min": 1981
+   },
+   "ids": [
+    24045,
+    146750,
+    996701,
+    1625558,
+    1695017
+   ]
+  },
+  {
+   "id": "actors-all",
+   "nameKey": "packs.actors-all.name",
+   "descKey": "packs.actors-all.desc",
+   "icon": "users",
+   "type": "actor",
+   "filter": {
+    "rule": "all"
+   },
+   "ids": [
+    31,
+    6384,
+    500,
+    6193,
+    1204,
+    287,
+    192,
+    4173,
+    1038,
+    1810,
+    2524,
+    6885,
+    24045,
+    10859,
+    18277,
+    3291,
+    5344,
+    1158,
+    380,
+    1100,
+    934,
+    1620,
+    146750,
+    996701,
+    1625558,
+    1695017,
+    3895,
+    64,
+    62,
+    4566,
+    5293,
+    10882
+   ]
+  }
+ ]
+}
