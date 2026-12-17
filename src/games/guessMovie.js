@@ -11,7 +11,7 @@ import { openHintModal } from '../components/hintModal.js';
 import { openResultDialog, emoji } from '../components/resultDialog.js';
 import { statsHTML } from '../components/statsBar.js';
 import { movieCardHTML, movieTitle } from '../components/movieCard.js';
-import { miniPosterHTML, posterHTML } from '../components/media.js';
+import { miniPosterHTML, posterHTML, photoHTML } from '../components/media.js';
 import { t, localized } from '../i18n.js';
 import { loadMovies } from '../lib/data.js';
 import { compareMovies } from '../lib/compare.js';
@@ -192,6 +192,13 @@ function hintCardHTML(h, secret) {
   else if (h.kind === 'tagline') value = localized(secret.tagline);
   else value = secret.leadActor?.name;
   const ic = HINTS.find((x) => x.kind === h.kind).icon;
+  // Besetzung: Foto und Name des Hauptdarstellers
+  if (h.kind === 'cast' && secret.leadActor) {
+    return `
+    <div class="hint-card hint-person">${photoHTML(secret.leadActor, 'w185', 'hint-photo')}
+      <div><div class="label">${esc(t('hint.cast.name'))}</div><div class="value">${esc(secret.leadActor.name)}</div></div>
+    </div>`;
+  }
   return `
     <div class="hint-card">${icon(ic, 18)}
       <div><div class="label">${esc(t(`hint.${h.kind}.name`))}</div><div class="value">${esc(value || t('hint.none'))}</div></div>
