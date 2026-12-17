@@ -2,6 +2,7 @@
  * Spiel 3: "Wer bin ich?" – endlos.
  * Ein geheimer Schauspieler aus den gewählten Paketen, 10 Versuche.
  * Das Foto ist zuerst eine Silhouette, ab Versuch 4 unscharf, ab Versuch 7 schärfer.
+ * Nach jedem Fehlversuch wird ein Film des Stars aufgedeckt (Titel + Poster).
  */
 import { defineGame } from './base.js';
 import { esc } from '../components/dom.js';
@@ -11,9 +12,12 @@ import { openHintModal } from '../components/hintModal.js';
 import { openResultDialog, emoji } from '../components/resultDialog.js';
 import { statsHTML } from '../components/statsBar.js';
 import { actorCardHTML } from '../components/actorCard.js';
-import { photoHTML } from '../components/media.js';
+import { photoHTML, posterHTML } from '../components/media.js';
+import { movieTitle } from '../components/movieCard.js';
 import { t, localized } from '../i18n.js';
-import { loadActors } from '../lib/data.js';
+import { loadActors, loadMovies, loadCredits } from '../lib/data.js';
+import { buildCastIndex } from '../lib/connect.js';
+import { actorFilms } from '../lib/actorFilms.js';
 import { compareActors } from '../lib/compare.js';
 import { drawNext } from '../lib/packs.js';
 import { getStats, recordRound } from '../lib/stats.js';
@@ -47,13 +51,15 @@ const game = defineGame({
   titleKey: 'home.actor.title',
   loadingKey: 'loading.actors',
   loadData: async () => {
-    const data = await loadActors();
+    const [data, movieData, credits] = await Promise.all([loadActors(), loadMovies(), loadCredits()]);
     searchIndex = buildIndex(data.actors, actorTexts);
-    return data;
+    return { ...data, films: movieData.movies, castIndex: buildCastIndex(movieData.movies, credits) };
   },
   newRound(ctx) {
     const { id, wrapped } = drawNext('actor', ctx.pool, ctx.selected);
-    ctx.round = { secretId: id, wrapped, guesses: [], hints: [], status: 'playing', fresh: null };
+    // Ein Film pro Fehlversuch: höchstens MAX_GUESSES - 1
+    const films = actorFilms(ctx.data.byId.get(id), ctx.data.films, ctx.data.castIndex, MAX_GUESSES - 1);
+    ctx.round = { secretId: id, wrapped, films, guesses: [], hints: [], status: 'playing', fresh: null };
   },
   render,
 });
@@ -95,6 +101,7 @@ function render(view, ctx, api) {
       </div>
       <div class="mystery-text"><b>${esc(playing ? t('home.actor.title') : secret.name)}</b><span>${esc(t('home.actor.desc'))}</span></div>
     </div>
+    ${filmCluesHTML(playing ? (round.films || []).slice(0, made) : round.films || [])}
     <div class="hint-cards">${round.hints.map((h) => hintCardHTML(h, secret)).join('')}</div>
     <div data-search-slot></div>
     ${playing ? '' : `<div style="margin:0 0 14px"><button type="button" class="btn primary block" data-next>${icon('play', 18)}${esc(t('result.nextActor'))}</button></div>`}
@@ -182,4 +189,20 @@ function hintCardHTML(h, secret) {
     <div class="hint-card">${icon(ic, 18)}
       <div><div class="label">${esc(t(`hint.${h.kind}.name`))}</div><div class="value">${esc(value || t('hint.none'))}</div></div>
     </div>`;
+}
+
+/** Aufgedeckte Filme des Stars, der neueste zuerst. */
+function filmCluesHTML(films) {
+  if (!films.length) return '';
+  return `
+    <section class="film-clues" aria-label="${esc(t('actor.films'))}">
+      <p class="film-clues-label">${icon('clapperboard', 14)}${esc(t('actor.films'))}</p>
+      <div class="film-clues-grid">
+        ${films
+          .slice()
+          .reverse()
+          .map((m, i) => `<figure class="film-clue${i === 0 ? ' is-new' : ''}">${posterHTML(m, { size: 'w185' })}<figcaption>${esc(movieTitle(m))}${m.year ? ` <small>${esc(m.year)}</small>` : ''}</figcaption></figure>`)
+          .join('')}
+      </div>
+    </section>`;
 }
