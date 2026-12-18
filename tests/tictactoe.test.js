@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { matches, stripArticle, generateBoard, fitsCell, cellSolutions, winnerOf, isFull, MIN_SOLUTIONS, MIN_ACTOR_FILMS } from '../src/lib/tictactoe.js';
+import { matches, stripArticle, fameIndex, mostFamous, generateBoard, fitsCell, cellSolutions, winnerOf, isFull, MIN_SOLUTIONS, MIN_ACTOR_FILMS } from '../src/lib/tictactoe.js';
 import { buildCastIndex } from '../src/lib/connect.js';
 import { seededRandom } from '../src/lib/random.js';
 
@@ -103,5 +103,19 @@ describe('Tic-Tac-Toe: Gewinn', () => {
   it('volles Brett', () => {
     expect(isFull(cells([0, 1, 0, 0, 1, 1, 1, 0, 0]))).toBe(true);
     expect(isFull(cells([0, 1, null, 0, 1, 1, 1, 0, 0]))).toBe(false);
+  });
+});
+
+describe('Tic-Tac-Toe: nur bekannte Stars', () => {
+  it('Bekanntheit = Stimmen der Filme mit Haupt- oder großer Nebenrolle', () => {
+    const movies = [
+      { id: 1, votes: 30000, leadActor: p('Brad Pitt'), supportingCast: [p('Edward Norton')] },
+      { id: 2, votes: 20000, leadActor: p('Brad Pitt'), supportingCast: [] },
+      { id: 3, votes: 500, leadActor: p('Max Unbekannt'), supportingCast: [] },
+    ];
+    const fame = fameIndex(movies);
+    expect(fame.get('brad pitt')).toBe(50000);
+    const actors = ['Max Unbekannt', 'Edward Norton', 'Brad Pitt', 'Nur Cameo'].map((name) => ({ name }));
+    expect(mostFamous(actors, fame, 2).map((a) => a.name)).toEqual(['Brad Pitt', 'Edward Norton']);
   });
 });
