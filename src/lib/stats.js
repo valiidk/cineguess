@@ -49,9 +49,25 @@ export function bestHighscore() {
   return Math.max(0, ...Object.values(readJSON(KEYS.highscores, {})));
 }
 
+/** Spielstand für Tic-Tac-Toe: Siege von Rot (0) und Blau (1) und Remis. */
+export function getTttScore() {
+  return { red: 0, blue: 0, draws: 0, ...readJSON(KEYS.tttScore, {}) };
+}
+
+/** Trägt ein Tic-Tac-Toe-Ergebnis ein (winner 0, 1 oder null für Remis). */
+export function recordTtt(winner) {
+  const s = getTttScore();
+  if (winner === 0) s.red += 1;
+  else if (winner === 1) s.blue += 1;
+  else s.draws += 1;
+  writeJSON(KEYS.tttScore, s);
+  return s;
+}
+
 /** Setzt Statistiken, Serien, Highscores und die gespielten Filme zurück. */
 export function resetAllStats() {
   remove(KEYS.stats);
   remove(KEYS.highscores);
   remove(KEYS.played);
+  remove(KEYS.tttScore);
 }

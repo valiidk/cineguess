@@ -1,5 +1,5 @@
 /**
- * Einstieg: Hash-Router (#/, #/movie, #/higher-lower, #/actor, #/stills, #/connect),
+ * Einstieg: Hash-Router (#/, #/movie, #/higher-lower, #/actor, #/stills, #/connect, #/tictactoe),
  * Initialisierung von Sprache und Einstellungen.
  */
 import './styles.css';
@@ -11,6 +11,7 @@ import * as higherLower from './games/higherLower.js';
 import * as whoAmI from './games/whoAmI.js';
 import * as stills from './games/stills.js';
 import * as connect from './games/connect.js';
+import * as tictactoe from './games/tictactoe.js';
 
 const ROUTES = {
   '': home,
@@ -19,6 +20,7 @@ const ROUTES = {
   actor: whoAmI,
   stills,
   connect,
+  tictactoe,
 };
 
 const view = document.getElementById('view');
@@ -44,5 +46,5 @@ route();
 
 // Nur im Entwicklungsmodus: Zugriff auf den Spielzustand für automatische Tests.
 if (import.meta.env.DEV) {
-  window.__cineguess = { movie: guessMovie.debugContext, hl: higherLower.debugContext, actor: whoAmI.debugContext, stills: stills.debugContext, connect: connect.debugContext };
+  window.__cineguess = { movie: guessMovie.debugContext, hl: higherLower.debugContext, actor: whoAmI.debugContext, stills: stills.debugContext, connect: connect.debugContext, ttt: tictactoe.debugContext };
 }

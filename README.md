@@ -1,12 +1,14 @@
 # CineGuess
 
-Mobile-first Film-Spiele-Website mit vier Spielen, gebaut mit Vite und reinem HTML, CSS und JavaScript (ES Modules, kein Framework, keine UI-Library).
+Mobile-first Film-Spiele-Website mit sechs Spielen, gebaut mit Vite und reinem HTML, CSS und JavaScript (ES Modules, kein Framework, keine UI-Library).
 
 - **Guess the Movie**: geheimer Film, 10 Versuche, Vergleichs-Kacheln, Eis-Effekt, Hinweise
 - **Higher or Lower**: Einspielergebnis, Score und Jahr im Wechsel, endlos bis zum ersten Fehler
 - **Wer bin ich?**: geheimer Schauspieler, 10 Versuche, Foto wird mit der Zeit erkennbar
 - **Filmszenen**: bis zu 8 Szenenbilder eines Films, von schwer nach leicht: zuerst vergrößerte Ausschnitte ohne Menschen, der Hauptdarsteller erst ab Bild 7. Raten oder überspringen, jeder Fehlversuch zeigt das nächste Bild, Aufgeben geht immer
 - **Verbindung**: 2, 3 oder 4 Stars werden gezeigt (Level wählbar), gesucht ist ein Film, in dem alle mitspielen. Jeder passende Film zählt. Nach jedem Fehlversuch kommt ein Hinweis (Jahr, Genre, Regie, Anfangsbuchstabe), 5 Versuche
+
+- **Tic-Tac-Toe** (#/tictactoe): 1 gegen 1 an einem Gerät. 3×3-Brett, links drei Stars (zu etwa 85 % männlich), oben drei Eigenschaften (Genre, Erscheinungsjahr, Titel-Regeln, Bewertung, Einspiel, Freigabe, Regie oder ein weiterer Star). Spieler 1 (Rot) und Spieler 2 (Blau) sind abwechselnd dran: Feld wählen, Film nennen. Passt der Film zu Star und Eigenschaft, liegt sein Poster mit Rahmen in der Spielerfarbe im Feld. Falsche Antwort oder „Passen“: der andere ist dran. Drei in einer Reihe gewinnen. Jedes Feld hat mindestens 2 passende Filme, jeder Film zählt nur einmal. Titel-Regeln gelten für den deutschen, englischen und Originaltitel, ein Artikel am Anfang zählt nicht. Ohne Pakete, es zählen immer alle Filme. Spielstand Rot : Blau : Remis in `localStorage` (`cg.ttt.score`)
 
 Alle Spiele laufen endlos. Nach jeder Runde startet „Nächster Film“ sofort eine neue Runde aus den gewählten **Paketen**.
 
@@ -78,7 +80,7 @@ Das Fetch-Skript holt zuerst die Filme mit vote_count > 2000 und füllt danach P
 ```
 index.html
 src/
-  main.js            Router (#/, #/movie, #/higher-lower, #/actor)
+  main.js            Router (#/, #/movie, #/higher-lower, #/actor, #/stills, #/connect, #/tictactoe)
   home.js            Startseite
   i18n.js            Übersetzungen, t(), setLanguage()
   styles.css         Design-System
