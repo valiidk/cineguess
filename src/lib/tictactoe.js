@@ -22,6 +22,14 @@ export const MIN_ACTOR_FILMS = 10;
 /** Anteil männlicher Stars in den Zeilen. */
 export const MALE_SHARE = 0.85;
 
+/**
+ * Nur die bekanntesten Stars kommen in die Zeilen: so viele Männer und Frauen,
+ * gereiht nach Bekanntheit (Summe der Stimmen ihrer Filme mit Haupt- oder
+ * großer Nebenrolle laut movies.json).
+ */
+export const FAMOUS_MEN = 60;
+export const FAMOUS_WOMEN = 20;
+
 /** Alle acht Gewinnlinien (Feld-Indizes 0–8, zeilenweise). */
 export const LINES = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -128,6 +136,33 @@ function filmsByActor(movies, castIndex) {
   return map;
 }
 
+/**
+ * Bekanntheit pro Star (normalisierter Name → Punkte): Summe der Stimmen
+ * aller Filme, in denen er die Hauptrolle oder eine der großen Nebenrollen
+ * spielt. Kurze Auftritte (nur in credits.json) zählen nicht.
+ */
+export function fameIndex(movies) {
+  const fame = new Map();
+  for (const m of movies) {
+    const people = [m.leadActor, ...(m.supportingCast || [])].filter((x) => x?.name);
+    for (const x of people) {
+      const key = normalize(x.name);
+      fame.set(key, (fame.get(key) || 0) + (m.votes || 1));
+    }
+  }
+  return fame;
+}
+
+/** Die bekanntesten Stars einer Liste (absteigend nach Bekanntheit). */
+export function mostFamous(actors, fame, n) {
+  return actors
+    .map((a) => ({ a, f: fame.get(normalize(a.name)) || 0 }))
+    .filter((x) => x.f > 0)
+    .sort((x, y) => y.f - x.f)
+    .slice(0, n)
+    .map((x) => x.a);
+}
+
 /** Zieht eine Art nach Gewicht, ohne Zurücklegen. */
 function weightedOrder(kinds, rng) {
   const rest = kinds.slice();
@@ -154,9 +189,11 @@ export function generateBoard(movies, actors, castIndex, rng = Math.random) {
   const films = filmsByActor(movies, castIndex);
   const filmsOf = (a) => films.get(normalize(a.name)) || [];
   const eligible = actors.filter((a) => filmsOf(a).length >= MIN_ACTOR_FILMS);
-  const men = eligible.filter((a) => a.gender === 'm');
-  const women = eligible.filter((a) => a.gender !== 'm');
-  if (eligible.length < 3) return null;
+  const fame = fameIndex(movies);
+  const men = mostFamous(eligible.filter((a) => a.gender === 'm'), fame, FAMOUS_MEN);
+  const women = mostFamous(eligible.filter((a) => a.gender !== 'm'), fame, FAMOUS_WOMEN);
+  const famous = [...men, ...women];
+  if (famous.length < 3) return null;
 
   // Personen-Kriterien: viel beschäftigte Regisseure und Co-Stars
   const dirCount = new Map();
@@ -169,7 +206,7 @@ export function generateBoard(movies, actors, castIndex, rng = Math.random) {
   const kinds = [
     ...STATIC_KINDS,
     { kind: 'director', weight: 1, list: directors },
-    { kind: 'costar', weight: 1.5, list: eligible.map((a) => ({ kind: 'costar', name: a.name, photoUrl: a.photoUrl || null })) },
+    { kind: 'costar', weight: 1.5, list: famous.map((a) => ({ kind: 'costar', name: a.name, photoUrl: a.photoUrl || null })) },
   ].filter((k) => k.list.length);
 
   for (let attempt = 0; attempt < 300; attempt++) {
