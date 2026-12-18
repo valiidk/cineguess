@@ -622,9 +622,9 @@ button.ttt-cell:active { transform: scale(.97); }
 .ttt-modal .search-list { position: static; margin-top: 6px; max-height: 300px; }
 .ttt-ask { display: flex; align-items: center; gap: 12px; margin: -4px 0 14px; }
 .ttt-ask b { display: block; }
-.ttt-ask-crit { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); margin-top: 3px; }
+.ttt-ask-crit { display: block;  font-size: 13px; color: var(--muted); margin-top: 3px; }
 .ttt-ask-crit b { display: inline; color: var(--text); }
-.ttt-ask-crit .icon { color: var(--orange); }
+.ttt-ask-crit .icon { color: var(--orange); vertical-align: -2px; margin-right: 4px; }
 
 @media (max-width: 380px) {
   .ttt-board { grid-template-columns: 58px repeat(3, minmax(0, 1fr)); gap: 5px; }
