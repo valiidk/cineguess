@@ -57,4 +57,5 @@ export const KEYS = {
   played: 'cg.played',
   stats: 'cg.stats',
   highscores: 'cg.highscores',
+  tttScore: 'cg.ttt.score',
 };
