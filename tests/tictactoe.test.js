@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { matches, stripArticle, fameIndex, mostFamous, swapCandidates, filmsByActor, generateBoard, fitsCell, cellSolutions, winnerOf, isFull, MIN_SOLUTIONS, MIN_ACTOR_FILMS } from '../src/lib/tictactoe.js';
+import { matches, stripArticle, fameIndex, mostFamous, swapCandidates, filmsByActor, knownRoles, generateBoard, fitsCell, cellSolutions, winnerOf, isFull, MIN_SOLUTIONS, MIN_ACTOR_FILMS } from '../src/lib/tictactoe.js';
 import { buildCastIndex } from '../src/lib/connect.js';
 import { seededRandom } from '../src/lib/random.js';
 
@@ -132,8 +132,20 @@ describe('Tic-Tac-Toe: Star tauschen', () => {
   const actors = ['Keanu Reeves', 'Laurence Fishburne', 'Brad Pitt', 'Tom Hardy'].map((name) => ({ name }));
 
   it('nur Stars, die zu allen drei Spalten passen und noch nicht auf dem Brett sind', () => {
-    const list = swapCandidates(board, actors, filmsByActor(movies, castIndex), castIndex, fameIndex(movies));
+    const list = swapCandidates(board, actors, filmsByActor(movies, castIndex), castIndex, fameIndex(movies), knownRoles(movies));
     expect(list.map((x) => x.actor.name)).toEqual(['Keanu Reeves', 'Laurence Fishburne']); // Pitt fehlt Action und ab 2000
     expect(list[0].count).toBe(4); // 2 Action + 1 vor 2000 + 1 ab 2000
+  });
+});
+
+describe('Tic-Tac-Toe: faire Felder', () => {
+  it('Sprechrollen in Animationsfilmen zählen nicht als bekannte Rolle', () => {
+    const movies = [
+      { id: 1, genres: [16, 10751], leadActor: p('Jack Black'), supportingCast: [p('Seth Rogen')] },
+      { id: 2, genres: [35], leadActor: p('Seth Rogen'), supportingCast: [] },
+    ];
+    const known = knownRoles(movies);
+    expect(known.get('seth rogen').map((m) => m.id)).toEqual([2]);
+    expect(known.has('jack black')).toBe(false);
   });
 });

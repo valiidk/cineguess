@@ -21,9 +21,8 @@ import { t, localized } from '../i18n.js';
 import { loadMovies, loadActors, loadCredits } from '../lib/data.js';
 import { buildIndex, movieTexts } from '../lib/search.js';
 import { buildCastIndex } from '../lib/connect.js';
-import { formatMoney } from '../lib/format.js';
 import { getTttScore, recordTtt } from '../lib/stats.js';
-import { generateBoard, fitsCell, cellSolutions, winnerOf, isFull, filmsByActor, fameIndex, swapCandidates } from '../lib/tictactoe.js';
+import { generateBoard, fitsCell, cellSolutions, winnerOf, isFull, filmsByActor, fameIndex, knownRoles, swapCandidates } from '../lib/tictactoe.js';
 import { normalize } from '../lib/format.js';
 
 /** Zustand überlebt Seiten- und Sprachwechsel. */
@@ -61,7 +60,7 @@ export function critText(c) {
     case 'score':
       return { label: t('ttt.l.score'), value: c.min != null ? t('ttt.v.from', { n: `${c.min}/100` }) : t('ttt.v.under', { n: `${c.max}/100` }) };
     case 'box':
-      return { label: t('ttt.l.box'), value: c.min != null ? t('ttt.v.over', { n: formatMoney(c.min) }) : t('ttt.v.under', { n: formatMoney(c.max) }) };
+      return { label: t('ttt.l.box'), value: t(c.min != null ? 'ttt.v.boxOver' : 'ttt.v.boxUnder', { n: Math.round((c.min ?? c.max) / 1e6) }) };
     case 'rated':
       return { label: t('ttt.l.rated'), value: c.rating };
     case 'director':
@@ -106,6 +105,7 @@ async function loadData() {
     // für das Tauschen der Stars
     films: null,
     fame: fameIndex(m.movies),
+    known: knownRoles(m.movies),
     searchIndex: buildIndex(m.movies, movieTexts),
   };
 }
@@ -261,7 +261,7 @@ function openSwap(r, redraw) {
   const round = ctx.round;
   if (round.status !== 'playing') return;
   const current = round.board.rows[r];
-  const list = swapCandidates(round.board, ctx.data.actors, ctx.data.filmsByActor, ctx.data.castIndex, ctx.data.fame);
+  const list = swapCandidates(round.board, ctx.data.actors, ctx.data.filmsByActor, ctx.data.castIndex, ctx.data.fame, ctx.data.known);
   let query = '';
   const modal = openModal({
     className: 'ttt-modal ttt-swap',

@@ -61,6 +61,8 @@ const STATIC_KINDS = [
   { kind: 'rated', weight: 1, list: [{ kind: 'rated', rating: 'R' }, { kind: 'rated', rating: 'PG-13' }] },
 ];
 
+const ANIMATION = 16;
+
 const ARTICLE = /^(the|a|an|der|die|das|le|la|les|el)\s+/;
 
 /** Titel eines Films (englisch, deutsch, Original), normalisiert. */
@@ -137,6 +139,26 @@ export function filmsByActor(movies, castIndex) {
 }
 
 /**
+ * "Bekannte Rollen" pro Star (normalisierter Name → Filme): Haupt- oder große
+ * Nebenrolle laut movies.json, keine Animationsfilme (dort sind es nur
+ * Sprechrollen). Nur diese Filme zählen, wenn geprüft wird, ob ein Feld fair
+ * lösbar ist. Als Antwort gilt trotzdem jeder Film, in dem der Star mitspielt.
+ */
+export function knownRoles(movies) {
+  const map = new Map();
+  for (const m of movies) {
+    if ((m.genres || []).includes(ANIMATION)) continue;
+    for (const x of [m.leadActor, ...(m.supportingCast || [])]) {
+      if (!x?.name) continue;
+      const key = normalize(x.name);
+      if (!map.has(key)) map.set(key, []);
+      if (!map.get(key).includes(m)) map.get(key).push(m);
+    }
+  }
+  return map;
+}
+
+/**
  * Bekanntheit pro Star (normalisierter Name → Punkte): Summe der Stimmen
  * aller Filme, in denen er die Hauptrolle oder eine der großen Nebenrollen
  * spielt. Kurze Auftritte (nur in credits.json) zählen nicht.
@@ -190,6 +212,7 @@ export function generateBoard(movies, actors, castIndex, rng = Math.random) {
   const filmsOf = (a) => films.get(normalize(a.name)) || [];
   const eligible = actors.filter((a) => filmsOf(a).length >= MIN_ACTOR_FILMS);
   const fame = fameIndex(movies);
+  const known = knownRoles(movies);
   const men = mostFamous(eligible.filter((a) => a.gender === 'm'), fame, FAMOUS_MEN);
   const women = mostFamous(eligible.filter((a) => a.gender !== 'm'), fame, FAMOUS_WOMEN);
   const famous = [...men, ...women];
@@ -217,7 +240,8 @@ export function generateBoard(movies, actors, castIndex, rng = Math.random) {
       const a = list[Math.floor(rng() * list.length)];
       if (!rows.includes(a)) rows.push(a);
     }
-    const rowFilms = rows.map(filmsOf);
+    // Fair = genug Filme mit bekannter Rolle (keine Kurzauftritte, keine Sprechrollen)
+    const rowFilms = rows.map((a) => known.get(normalize(a.name)) || []);
     const rowNames = new Set(rows.map((a) => normalize(a.name)));
     const cols = [];
     const groups = new Set();
@@ -248,16 +272,17 @@ export function generateBoard(movies, actors, castIndex, rng = Math.random) {
 
 /**
  * Stars, gegen die eine Zeile getauscht werden kann: jeder Star, der zu allen
- * drei Spalten mindestens einen Film hat (sonst wäre ein Feld unlösbar) und
- * noch nicht auf dem Brett steht. Die bekanntesten zuerst.
+ * drei Spalten mindestens einen Film mit bekannter Rolle hat (sonst wäre ein
+ * Feld unlösbar oder unfair) und noch nicht auf dem Brett steht. Die bekanntesten zuerst.
  * @param {{rows: object[], cols: object[]}} board
  * @param {object[]} actors alle Schauspieler
  * @param {Map<string, object[]>} films aus filmsByActor
  * @param {Map<number, Set<string>>} castIndex
  * @param {Map<string, number>} fame aus fameIndex
+ * @param {Map<string, object[]>} known aus knownRoles
  * @returns {{actor: object, count: number}[]} count = passende Filme über alle drei Spalten
  */
-export function swapCandidates(board, actors, films, castIndex, fame) {
+export function swapCandidates(board, actors, films, castIndex, fame, known) {
   const onBoard = new Set(board.rows.map((a) => normalize(a.name)));
   const out = [];
   for (const a of actors) {
@@ -265,7 +290,9 @@ export function swapCandidates(board, actors, films, castIndex, fame) {
     if (onBoard.has(key)) continue;
     const fs = films.get(key) || [];
     const per = board.cols.map((c) => fs.filter((m) => matches(c, m, castIndex.get(m.id))).length);
-    if (per.every((n) => n >= 1)) out.push({ actor: a, count: per.reduce((x, y) => x + y, 0), fame: fame.get(key) || 0 });
+    const kn = known.get(key) || [];
+    const fair = board.cols.every((c) => kn.some((m) => matches(c, m, castIndex.get(m.id))));
+    if (fair) out.push({ actor: a, count: per.reduce((x, y) => x + y, 0), fame: fame.get(key) || 0 });
   }
   out.sort((x, y) => y.fame - x.fame || y.count - x.count);
   return out.map(({ actor, count }) => ({ actor, count }));
