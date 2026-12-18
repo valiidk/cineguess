@@ -23,7 +23,8 @@ import { buildIndex, movieTexts } from '../lib/search.js';
 import { buildCastIndex } from '../lib/connect.js';
 import { formatMoney } from '../lib/format.js';
 import { getTttScore, recordTtt } from '../lib/stats.js';
-import { generateBoard, fitsCell, cellSolutions, winnerOf, isFull } from '../lib/tictactoe.js';
+import { generateBoard, fitsCell, cellSolutions, winnerOf, isFull, filmsByActor, fameIndex, swapCandidates } from '../lib/tictactoe.js';
+import { normalize } from '../lib/format.js';
 
 /** Zustand überlebt Seiten- und Sprachwechsel. */
 const ctx = { data: null, round: null, nextStarter: 0 };
@@ -93,11 +94,18 @@ function newRound() {
 async function loadData() {
   const [m, a, credits] = await Promise.all([loadMovies(), loadActors(), loadCredits()]);
   return {
+    get filmsByActor() {
+      if (!this.films) this.films = filmsByActor(this.movies, this.castIndex);
+      return this.films;
+    },
     movies: m.movies,
     byId: m.byId,
     genres: m.genres,
     actors: a.actors,
     castIndex: buildCastIndex(m.movies, credits),
+    // für das Tauschen der Stars
+    films: null,
+    fame: fameIndex(m.movies),
     searchIndex: buildIndex(m.movies, movieTexts),
   };
 }
@@ -173,8 +181,12 @@ function colHeadHTML(c) {
     <span class="ttt-col-label">${esc(label)}</span><span class="ttt-col-value">${esc(value)}</span></div>`;
 }
 
-function rowHeadHTML(a) {
-  return `<div class="ttt-row">${photoHTML(a, 'w185', 'ttt-row-photo')}<span>${esc(a.name)}</span></div>`;
+/** Zeilen-Star; solange die Zeile leer ist, lässt er sich per Tipp tauschen. */
+function rowHeadHTML(round, a, r) {
+  const free = round.status === 'playing' && [0, 1, 2].every((c) => round.cells[r * 3 + c].owner == null);
+  if (!free) return `<div class="ttt-row">${photoHTML(a, 'w185', 'ttt-row-photo')}<span>${esc(a.name)}</span></div>`;
+  return `<button type="button" class="ttt-row can-swap" data-row="${r}" aria-label="${esc(t('ttt.swapLabel', { actor: a.name }))}" title="${esc(t('ttt.swapLabel', { actor: a.name }))}">
+    <span class="ttt-row-photo-wrap">${photoHTML(a, 'w185', 'ttt-row-photo')}<span class="ttt-swap-icon">${icon('rotate-ccw', 12)}</span></span><span>${esc(a.name)}</span></button>`;
 }
 
 function cellHTML(round, i) {
@@ -212,7 +224,7 @@ function render(view, redraw) {
     <div class="ttt-board" role="grid">
       <div class="ttt-corner">${icon('grid-3x3', 22)}</div>
       ${board.cols.map(colHeadHTML).join('')}
-      ${board.rows.map((a, r) => rowHeadHTML(a) + [0, 1, 2].map((c) => cellHTML(round, r * 3 + c)).join('')).join('')}
+      ${board.rows.map((a, r) => rowHeadHTML(round, a, r) + [0, 1, 2].map((c) => cellHTML(round, r * 3 + c)).join('')).join('')}
     </div>
     <div class="ttt-actions">
       ${round.status === 'playing' ? `<button type="button" class="btn small" data-pass>${icon('rotate-ccw', 16)}${esc(t('ttt.pass'))}</button>` : ''}
@@ -221,6 +233,9 @@ function render(view, redraw) {
     <p class="ttt-rules">${esc(t('ttt.rules'))}</p>`;
   round.flash = null;
 
+  view.querySelectorAll('[data-row]').forEach((b) => {
+    b.onclick = () => openSwap(Number(b.dataset.row), redraw);
+  });
   view.querySelectorAll('[data-cell]').forEach((b) => {
     b.onclick = () => openCell(Number(b.dataset.cell), redraw);
   });
@@ -239,6 +254,55 @@ function render(view, redraw) {
     redraw();
     window.scrollTo({ top: 0 });
   };
+}
+
+/** Star antippen: Liste aller passenden Stars, einer ersetzt die Zeile. */
+function openSwap(r, redraw) {
+  const round = ctx.round;
+  if (round.status !== 'playing') return;
+  const current = round.board.rows[r];
+  const list = swapCandidates(round.board, ctx.data.actors, ctx.data.filmsByActor, ctx.data.castIndex, ctx.data.fame);
+  let query = '';
+  const modal = openModal({
+    className: 'ttt-modal ttt-swap',
+    title: () => t('ttt.swapTitle'),
+    render(body) {
+      body.innerHTML = `
+        <div class="ttt-ask">${photoHTML(current, 'w185', 'ttt-row-photo')}
+          <div><b>${esc(current.name)}</b><span class="ttt-ask-crit">${esc(t('ttt.swapSub'))}</span></div></div>
+        <label class="search-field small"><span class="sr-only">${esc(t('ttt.swapSearch'))}</span>
+          <input type="text" autocomplete="off" spellcheck="false" placeholder="${esc(t('ttt.swapSearch'))}" value="${esc(query)}">${icon('search', 20)}</label>
+        <ul class="ttt-swap-list" role="listbox"></ul>`;
+      const input = body.querySelector('input');
+      const ul = body.querySelector('ul');
+      const fill = () => {
+        const q = normalize(query);
+        const hits = q ? list.filter((x) => normalize(x.actor.name).includes(q)) : list;
+        ul.innerHTML = hits.length
+          ? hits
+              .map(
+                (x, n) => `<li><button type="button" class="ttt-swap-item" data-n="${list.indexOf(x)}">${photoHTML(x.actor, 'w185', 'ttt-swap-photo')}
+                  <span class="txt"><span class="name">${esc(x.actor.name)}</span><span class="sub">${esc(t('ttt.swapCount', { count: x.count }))}</span></span></button></li>`
+              )
+              .join('')
+          : `<li class="search-empty">${esc(t('search.none'))}</li>`;
+      };
+      fill();
+      input.addEventListener('input', () => {
+        query = input.value;
+        fill();
+      });
+      ul.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-n]');
+        if (!b) return;
+        const a = list[Number(b.dataset.n)].actor;
+        round.board.rows[r] = { id: a.id, name: a.name, photoUrl: a.photoUrl || null, gender: a.gender };
+        modal.close();
+        toast(t('ttt.swapped', { old: current.name, actor: a.name }));
+        redraw();
+      });
+    },
+  });
 }
 
 /** Feld gewählt: Dialog mit Suche öffnen. */

@@ -125,7 +125,7 @@ export function cellSolutions(board, cellIndex, movies, castIndex) {
 }
 
 /** Filme pro Star (normalisierter Name → Filme). */
-function filmsByActor(movies, castIndex) {
+export function filmsByActor(movies, castIndex) {
   const map = new Map();
   for (const m of movies) {
     for (const name of castIndex.get(m.id) || []) {
@@ -244,6 +244,31 @@ export function generateBoard(movies, actors, castIndex, rng = Math.random) {
     }
   }
   return null;
+}
+
+/**
+ * Stars, gegen die eine Zeile getauscht werden kann: jeder Star, der zu allen
+ * drei Spalten mindestens einen Film hat (sonst wäre ein Feld unlösbar) und
+ * noch nicht auf dem Brett steht. Die bekanntesten zuerst.
+ * @param {{rows: object[], cols: object[]}} board
+ * @param {object[]} actors alle Schauspieler
+ * @param {Map<string, object[]>} films aus filmsByActor
+ * @param {Map<number, Set<string>>} castIndex
+ * @param {Map<string, number>} fame aus fameIndex
+ * @returns {{actor: object, count: number}[]} count = passende Filme über alle drei Spalten
+ */
+export function swapCandidates(board, actors, films, castIndex, fame) {
+  const onBoard = new Set(board.rows.map((a) => normalize(a.name)));
+  const out = [];
+  for (const a of actors) {
+    const key = normalize(a.name);
+    if (onBoard.has(key)) continue;
+    const fs = films.get(key) || [];
+    const per = board.cols.map((c) => fs.filter((m) => matches(c, m, castIndex.get(m.id))).length);
+    if (per.every((n) => n >= 1)) out.push({ actor: a, count: per.reduce((x, y) => x + y, 0), fame: fame.get(key) || 0 });
+  }
+  out.sort((x, y) => y.fame - x.fame || y.count - x.count);
+  return out.map(({ actor, count }) => ({ actor, count }));
 }
 
 /** Gewinner (0 oder 1) und Linie, sonst null. cells: Array mit owner 0/1/null. */

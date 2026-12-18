@@ -636,3 +636,26 @@ button.ttt-cell:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) {
   .ttt-cell.flash-ok, .ttt-cell.flash-bad { animation: none; }
 }
+
+/* Tic-Tac-Toe: Stars tauschen */
+button.ttt-row { background: transparent; border: 0; padding: 4px 0; border-radius: 12px; cursor: pointer; transition: background .2s; }
+button.ttt-row:hover { background: rgba(26, 39, 68, .6); }
+button.ttt-row:hover .ttt-row-photo { border-color: var(--orange); }
+.ttt-row-photo-wrap { position: relative; display: block; }
+.ttt-swap-icon {
+  position: absolute; right: -4px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--orange); color: #241500; border: 2px solid var(--bg);
+}
+.search-field.small { height: 48px; border-radius: 14px; margin-bottom: 10px; }
+.search-field.small input { font-size: 16px; }
+.ttt-swap-list { list-style: none; margin: 0; padding: 0; max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.ttt-swap-item {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px;
+  background: transparent; border: 1px solid transparent; text-align: left;
+}
+.ttt-swap-item:hover, .ttt-swap-item:focus-visible { background: var(--tile); border-color: var(--orange); }
+.ttt-swap-photo { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex: none; background: #1b2846; }
+.ttt-swap-photo img, .ttt-swap-photo .placeholder { width: 100%; height: 100%; object-fit: cover; font-size: 13px; }
+.ttt-swap-item .txt { min-width: 0; display: flex; flex-direction: column; }
+.ttt-swap-item .name { font-weight: 700; }
+.ttt-swap-item .sub { font-size: 12px; color: var(--muted); }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { matches, stripArticle, fameIndex, mostFamous, generateBoard, fitsCell, cellSolutions, winnerOf, isFull, MIN_SOLUTIONS, MIN_ACTOR_FILMS } from '../src/lib/tictactoe.js';
+import { matches, stripArticle, fameIndex, mostFamous, swapCandidates, filmsByActor, generateBoard, fitsCell, cellSolutions, winnerOf, isFull, MIN_SOLUTIONS, MIN_ACTOR_FILMS } from '../src/lib/tictactoe.js';
 import { buildCastIndex } from '../src/lib/connect.js';
 import { seededRandom } from '../src/lib/random.js';
 
@@ -117,5 +117,23 @@ describe('Tic-Tac-Toe: nur bekannte Stars', () => {
     expect(fame.get('brad pitt')).toBe(50000);
     const actors = ['Max Unbekannt', 'Edward Norton', 'Brad Pitt', 'Nur Cameo'].map((name) => ({ name }));
     expect(mostFamous(actors, fame, 2).map((a) => a.name)).toEqual(['Brad Pitt', 'Edward Norton']);
+  });
+});
+
+describe('Tic-Tac-Toe: Star tauschen', () => {
+  const movies = [
+    { id: 1, votes: 100, year: 1999, genres: [28], leadActor: p('Keanu Reeves'), supportingCast: [p('Laurence Fishburne')] },
+    { id: 2, votes: 90, year: 2014, genres: [28], leadActor: p('Keanu Reeves'), supportingCast: [] },
+    { id: 3, votes: 80, year: 2010, genres: [18], leadActor: p('Tom Hardy'), supportingCast: [p('Laurence Fishburne')] },
+    { id: 4, votes: 70, year: 1995, genres: [18], leadActor: p('Brad Pitt'), supportingCast: [] },
+  ];
+  const castIndex = buildCastIndex(movies, {});
+  const board = { rows: [p('Tom Hardy'), p('X'), p('Y')], cols: [{ kind: 'genre', genre: 28 }, { kind: 'year', to: 1999 }, { kind: 'year', from: 2000 }] };
+  const actors = ['Keanu Reeves', 'Laurence Fishburne', 'Brad Pitt', 'Tom Hardy'].map((name) => ({ name }));
+
+  it('nur Stars, die zu allen drei Spalten passen und noch nicht auf dem Brett sind', () => {
+    const list = swapCandidates(board, actors, filmsByActor(movies, castIndex), castIndex, fameIndex(movies));
+    expect(list.map((x) => x.actor.name)).toEqual(['Keanu Reeves', 'Laurence Fishburne']); // Pitt fehlt Action und ab 2000
+    expect(list[0].count).toBe(4); // 2 Action + 1 vor 2000 + 1 ab 2000
   });
 });
